@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏰 AXIOM PALACE - Pentest & Web Dev Полный</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #0a0a0f;
+      color: #e0e0ff;
+      font-family: 'Roboto Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .matrix-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+    .header {
+      text-align: center;
+      padding: 40px 20px 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5em;
+      font-weight: 900;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 60px rgba(124,58,237,0.3);
+      letter-spacing: 4px;
+    }
+    .header p {
+      color: #8888bb;
+      margin-top: 10px;
+      font-size: 0.95em;
+    }
+    .header p strong {
+      color: #06b6d4;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 10px;
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .nav-btn {
+      background: rgba(20,20,40,0.8);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: #c0c0e0;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.82em;
+      transition: all 0.3s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(124,58,237,0.25);
+      border-color: #7c3aed;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(124,58,237,0.15);
+    }
+    .btn-gradient {
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 14px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .btn-gradient:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 30px rgba(6,182,212,0.3);
+    }
+    .content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    .section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.6em;
+      margin-bottom: 15px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .progress-bar {
+      background: #1a1a2e;
+      height: 8px;
+      border-radius: 4px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #06b6d4);
+      border-radius: 4px;
+      transition: width 0.5s;
+    }
+    .status-badge {
+      display: inline-block;
+      background: rgba(6,182,212,0.15);
+      color: #06b6d4;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      margin: 10px 0 20px;
+      border: 1px solid rgba(6,182,212,0.3);
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .tool-card {
+      background: rgba(20,20,40,0.7);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 12px;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+    .tool-card h3 {
+      color: #06b6d4;
+      margin-bottom: 12px;
+      font-size: 1.1em;
+    }
+    .code-block {
+      background: #0d0d1a;
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 15px;
+      background: rgba(124,58,237,0.1);
+      border-bottom: 1px solid rgba(124,58,237,0.15);
+    }
+    .code-header span {
+      color: #8888bb;
+      font-size: 0.85em;
+    }
+    .code-block pre {
+      padding: 15px;
+      overflow-x: auto;
+      color: #a0e0a0;
+      font-size: 0.85em;
+      line-height: 1.5;
+    }
+    .copy-btn {
+      background: rgba(124,58,237,0.2);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: #c0c0e0;
+      padding: 4px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.8em;
+      transition: all 0.3s;
+    }
+    .copy-btn:hover {
+      background: rgba(124,58,237,0.4);
+    }
+    .terminal {
+      background: #0a0a12;
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 15px;
+      background: #12121e;
+      border-bottom: 1px solid rgba(124,58,237,0.15);
+    }
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f5f; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #28c840; }
+    .terminal-title {
+      color: #666;
+      font-size: 0.8em;
+    }
+    #terminal-output {
+      padding: 15px;
+      min-height: 200px;
+      max-height: 350px;
+      overflow-y: auto;
+      font-size: 0.85em;
+      line-height: 1.6;
+    }
+    #terminal-output .line {
+      word-break: break-all;
+      margin: 2px 0;
+    }
+    #terminal-output .line.output {
+      color: #a0e0a0;
+    }
+    #terminal-output .line.error {
+      color: #ff6b6b;
+    }
+    #terminal-output .line.info {
+      color: #6bb5ff;
+    }
+    #terminal-output .line.system {
+      color: #c084fc;
+    }
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 15px;
+      border-top: 1px solid rgba(124,58,237,0.1);
+      background: #0d0d18;
+    }
+    .prompt {
+      color: #06b6d4;
+      font-size: 0.85em;
+      margin-right: 10px;
+      white-space: nowrap;
+    }
+    #terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #e0e0ff;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.85em;
+      outline: none;
+    }
+    #terminal-input::placeholder {
+      color: #444;
+    }
+    .brute-results {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.8em;
+    }
+    .brute-results div {
+      padding: 2px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .safe-note {
+      font-size: 0.75em;
+      color: #667;
+      margin-top: 8px;
+    }
+    .inline-actions {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+    .btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(124,58,237,0.3);
+    }
+    #modulos-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .modulo-item {
+      background: rgba(20,20,40,0.6);
+      border: 1px solid rgba(124,58,237,0.15);
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 0.85em;
+      transition: 0.3s;
+      cursor: default;
+    }
+    .modulo-item:hover {
+      border-color: rgba(124,58,237,0.4);
+      background: rgba(20,20,40,0.8);
+    }
+    .modulo-item .mod-title {
+      color: #06b6d4;
+      font-weight: 500;
+    }
+    .modulo-item .mod-desc {
+      color: #999;
+      font-size: 0.9em;
+      margin-top: 4px;
+    }
+    @media (max-width: 600px) {
+      .logo { font-size: 1.6em; }
+      .nav { gap: 5px; }
+      .nav-btn { font-size: 0.7em; padding: 6px 10px; }
+      .section h1 { font-size: 1.2em; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas class="matrix-bg" id="matrix"></canvas>
+
+<div class="header">
+  <div class="logo">🗡️ AXIOM PALACE 🗡️</div>
+  <p><strong>Пароль: spadas</strong> | Pentest + Web Dev | $1k-$5k/мес</p>
+</div>
+
+<nav class="nav">
+  <button class="btn-gradient" onclick="switchTab('html-curso')">СТАРТ</button>
+  <button onclick="window.open('https://purplemurasaki38.github.io/PALACIO-AXIOM-MANUAL-DE-FERRAMENTAS/','_blank')" class="btn-gradient">
+    📖 ОТКРЫТЬ РУКОВОДСТВО ПО ИНСТРУМЕНТАМ
+  </button>
+  <button class="nav-btn active" data-tab="html-curso">📚 HTML/JS 40 Модулей</button>
+  <button class="nav-btn" data-tab="kali">🐉 Kali Linux Полный</button>
+  <button class="nav-btn" data-tab="pentest">⚔️ Этапы Пентеста</button>
+  <button class="nav-btn" data-tab="terminal">💻 Эмулятор Терминала</button>
+  <button class="nav-btn" data-tab="tools">🛠️ Активные Инструменты</button>
+  <button class="nav-btn" data-tab="jobs">💰 Заработок</button>
+  <button class="btn-gradient" onclick="switchTab('kali')">🔥 УСТАНОВКА KALI</button>
+  <button class="btn-gradient" onclick="switchTab('html-curso')">⚡ КУРС JS</button>
+</nav>
+
+<div class="content">
+
+  <!-- ВКЛАДКА HTML/КУРС -->
+  <div id="html-curso" class="section active">
+    <h1>🚀 ПОЛНЫЙ КУРС HTML/CSS/JS - 40 МОДУЛЕЙ</h1>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <p>Исправленная версия с роскошным визуалом, стабильной навигацией, улучшенным терминалом и фоном Matrix с японскими символами.</p>
+    <div class="status-badge">● Стабильная сборка</div>
+    <div id="modulos-container"></div>
+  </div>
+
+  <!-- ВКЛАДКА KALI -->
+  <div id="kali" class="section">
+    <h1>🐉 KALI LINUX - УСТАНОВКА И 100+ ИНСТРУМЕНТОВ</h1>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <h3>Установка Kali 2024</h3>
+        <div class="code-block">
+          <div class="code-header"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Копировать</button></div>
+          <pre>echo "=== УСТАНОВКА KALI ==="
+wget -O kali-installer.sh https://kali.org/installer
+chmod +x kali-installer.sh
+sudo ./kali-installer.sh
+
+# VMWare/VirtualBox
+VBoxManage createvm --name Kali --register
+# 4ГБ ОЗУ, 2 ЦП, 60ГБ диск</pre>
+        </div>
+      </div>
+      <div class="tool-card">
+        <h3>Основные Инструменты</h3>
+        <pre>sudo apt update && apt install -y nmap hydra sqlmap nikto dirb gobuster john hashcat burpsuite metasploit-framework aircrack-ng</pre>
+      </div>
+    </div>
+    <h2>🔥 Полный Арсенал Kali (100+ Инструментов)</h2>
+    <div class="code-block">
+      <pre>nmap metasploit hydra sqlmap nikto dirb gobuster john hashcat burpsuite
+aircrack-ng reaver wifite bettercap set wireless-essid aircrack-ng
+wireshark tcpdump tshark sslyze sslscan testssl.sh nuclei
+ffuf dirsearch feroxbuster whatweb wappalyzer gobuster
+exploitdb searchsploit msfconsole msfvenom
+beef-xss evilginx2 gophish set social-engineer-toolkit
+dnsrecon fierce sublist3r amass dnsdumpster
+theharvester recon-ng maltego spiderfoot
+hashcat john crackmapexec bloodhound
+kerbrute asreproast kerberoasting
+impacket secretsdump mimikatz rubeus
+cobaltstrike covenant empire
+dnsspoof arpspoof ettercap yersinia
+scapy hping3 netcat socat
+weevely php-reverse-shell asp-reverse-shell
+weeman king-phisher gophish
+speedtest-cli iperf3 htop neofetch</pre>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА ПЕНТЕСТ -->
+  <div id="pentest" class="section">
+    <h1>⚔️ ПОЛНЫЕ ЭТАПЫ ПЕНТЕСТА</h1>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <h3>1. РАЗВЕДКА</h3>
+        <pre>theharvester -d target.com -b google,linkedin
+amass enum -d target.com
+sublist3r -d target.com</pre>
+      </div>
+      <div class="tool-card">
+        <h3>2. СКАНИРОВАНИЕ</h3>
+        <pre>nmap -sC -sV -p- -oA scan target.com
+nikto -h target.com
+dirsearch -u target.com</pre>
+      </div>
+      <div class="tool-card">
+        <h3>3. БРУТФОРС</h3>
+        <pre>hydra -L users.txt -P pass.txt target.com http-post-form "/login:username=^USER^&password=^PASS^:F"
+ffuf -u http://target.com/FUZZ -w wordlist.txt</pre>
+      </div>
+      <div class="tool-card">
+        <h3>4. ЭКСПЛУАТАЦИЯ</h3>
+        <pre>searchsploit apache 2.4.49
+msfconsole -q
+use exploit/multi/http/apache_mod_proxy</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА ТЕРМИНАЛ -->
+  <div id="terminal" class="section">
+    <h1>💻 ЭМУЛЯТОР ТЕРМИНАЛА AXIOM</h1>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+        <span class="terminal-title">axiom@palace:~$ • премиум эмулятор терминала</span>
+      </div>
+      <div id="terminal-output"></div>
+      <div class="terminal-input-row">
+        <span class="prompt" id="terminal-prompt">axiom@palace:~$</span>
+        <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" placeholder="Введите help для списка команд..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА ИНСТРУМЕНТЫ -->
+  <div id="tools" class="section">
+    <h1>🛠️ АКТИВНЫЕ КЛИЕНТСКИЕ ИНСТРУМЕНТЫ</h1>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <h3>🔑 Кейлоггер на JS</h3>
+        <button class="copy-btn" onclick="startKeylogger()">Запустить Кейлоггер</button>
+        <p class="safe-note">Режим демо: логирование только внутри панели в качестве локальной демонстрации.</p>
+        <div id="keylog-output" class="brute-results"></div>
+      </div>
+      <div class="tool-card">
+        <h3>💥 Брутфорс Fetch</h3>
+        <input type="text" id="brute-target" placeholder="http://target.com/login" style="width:100%;padding:6px;margin-bottom:8px;background:#1a1a2e;border:1px solid rgba(124,58,237,0.3);border-radius:4px;color:#e0e0ff;font-family:inherit;" />
+        <button class="copy-btn wide-btn" onclick="startBrute()">АТАКА</button>
+        <p class="safe-note">Визуальная симуляция попыток для учебных целей.</p>
+        <div id="brute-output" class="brute-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА ЗАРАБОТОК -->
+  <div id="jobs" class="section">
+    <h1>💰 КАК ЗАРАБАТЫВАТЬ $1K-$5K/МЕС</h1>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <h3>🏆 Bug Bounty</h3>
+        <p>HackerOne, Bugcrowd, Intigriti<br>$100-$10k за уязвимость<br>Google, Facebook, Uber платят много</p>
+      </div>
+      <div class="tool-card">
+        <h3>💼 Фриланс Пентест</h3>
+        <p>Upwork, Toptal, Freelancer<br>$500-$5k за проект<br>Малый бизнес любит это</p>
+      </div>
+      <div class="tool-card">
+        <h3>🎓 Сертификации</h3>
+        <p>eJPT: $300 | OSCP: $1,500<br>CEH: $500 | CompTIA PenTest+: $400</p>
+      </div>
+      <div class="tool-card">
+        <h3>🚀 План на 3 Месяца</h3>
+        <p>Месяц 1: Kali + Разведка<br>Месяц 2: Web + Эксплуатация<br>Месяц 3: Bug Bounty + Работа</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== MATRIX BACKGROUND =====
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF<>/{}[]|&^%$#@!';
+const fontSize = 14;
+const columns = Math.floor(canvas.width / fontSize);
+const drops = Array(columns).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(10, 10, 15, 0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f0';
+  ctx.font = fontSize + 'px monospace';
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillStyle = Math.random() > 0.98 ? '#7c3aed' : '#06b6d4';
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 50);
+
+// ===== НАВИГАЦИЯ ПО ВКЛАДКАМ =====
+function switchTab(tabId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tabId}"]`)?.classList.add('active');
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tabId = btn.getAttribute('data-tab');
+    if (tabId) switchTab(tabId);
+  });
+});
+
+// ===== МОДУЛИ КУРСА (40 модулей на русском) =====
+const modules = [
+  { title: 'Модуль 01', desc: 'Введение в Web и основы HTML5' },
+  { title: 'Модуль 02', desc: 'Структура HTML: Заголовки, Параграфы, Ссылки' },
+  { title: 'Модуль 03', desc: 'Изображения, Таблицы и Списки' },
+  { title: 'Модуль 04', desc: 'Формы и Валидация ввода' },
+  { title: 'Модуль 05', desc: 'Семантический HTML и Доступность' },
+  { title: 'Модуль 06', desc: 'Селекторы CSS3 и Блочная модель' },
+  { title: 'Модуль 07', desc: 'Flexbox и Grid Layout' },
+  { title: 'Модуль 08', desc: 'Адаптивный дизайн и Медиа-запросы' },
+  { title: 'Модуль 09', desc: 'CSS-анимации и Переходы' },
+  { title: 'Модуль 10', desc: 'CSS-переменные и Пользовательские свойства' },
+  { title: 'Модуль 11', desc: 'Основы JavaScript: Переменные и Типы данных' },
+  { title: 'Модуль 12', desc: 'Функции, Область видимости и Поднятие' },
+  { title: 'Модуль 13', desc: 'Массивы и Объекты' },
+  { title: 'Модуль 14', desc: 'Манипуляция DOM' },
+  { title: 'Модуль 15', desc: 'События и Обработчики событий' },
+  { title: 'Модуль 16', desc: 'ES6+: Стрелочные функции, Деструктуризация, Spread' },
+  { title: 'Модуль 17', desc: 'Промисы, Async/Await и Fetch API' },
+  { title: 'Модуль 18', desc: 'JSON и Локальное хранилище' },
+  { title: 'Модуль 19', desc: 'Обработка ошибок и Отладка' },
+  { title: 'Модуль 20', desc: 'Регулярные выражения' },
+  { title: 'Модуль 21', desc: 'Введение в HTTP и заголовки безопасности Web' },
+  { title: 'Модуль 22', desc: 'Основы Межсайтового скриптинга (XSS)' },
+  { title: 'Модуль 23', desc: 'Основы SQL-инъекций' },
+  { title: 'Модуль 24', desc: 'Инъекция команд и Включение файлов' },
+  { title: 'Модуль 25', desc: 'Аутентификация и Управление сессиями' },
+  { title: 'Модуль 26', desc: 'Защита от CSRF и Кликджекинга' },
+  { title: 'Модуль 27', desc: 'CSP, CORS и Политики безопасности' },
+  { title: 'Модуль 28', desc: 'Введение в Node.js и Express' },
+  { title: 'Модуль 29', desc: 'Проектирование и разработка REST API' },
+  { title: 'Модуль 30', desc: 'JWT Аутентификация и Авторизация' },
+  { title: 'Модуль 31', desc: 'Burp Suite: Перехват и Повтор запросов' },
+  { title: 'Модуль 32', desc: 'Nmap для веб-разведки' },
+  { title: 'Модуль 33', desc: 'Dirbusting и Поиск параметров' },
+  { title: 'Модуль 34', desc: 'Брутфорс с Hydra и ffuf' },
+  { title: 'Модуль 35', desc: 'Metasploit для веб-эксплуатации' },
+  { title: 'Модуль 36', desc: 'Реверс-шеллы и Пейлоады' },
+  { title: 'Модуль 37', desc: 'Пост-эксплуатация и Повышение привилегий' },
+  { title: 'Модуль 38', desc: 'Техники обхода WAF' },
+  { title: 'Модуль 39', desc: 'Методология Bug Bounty и Отчетность' },
+  { title: 'Модуль 40', desc: 'Финальный проект: Полный пентест и лаборатория исправлений' }
+];
+
+const container = document.getElementById('modulos-container');
+modules.forEach(m => {
+  const el = document.createElement('div');
+  el.className = 'modulo-item';
+  el.innerHTML = `<div class="mod-title">${m.title}</div><div class="mod-desc">${m.desc}</div>`;
+  container.appendChild(el);
+});
+
+// ===== ЭМУЛЯТОР ТЕРМИНАЛА =====
+const termOutput = document.getElementById('terminal-output');
+const termInput = document.getElementById('terminal-input');
+let termLines = [];
+let currentDir = '~';
+
+const fileSystem = {
+  '~': {
+    'Desktop': {},
+    'Documents': { 'notes.txt': 'Заметки по пентесту...' },
+    'Downloads': {},
+    'tools': {},
+    'wordlists': {}
+  }
+};
+
+function getDirObj(path) {
+  let parts = path.replace(/^~/, '~').split('/').filter(Boolean);
+  let current = fileSystem;
+  if (parts[0] === '~') parts.shift();
+  for (const p of parts) {
+    if (current[p] && typeof current[p] === 'object') {
+      current = current[p];
+    } else {
+      return null;
+    }
+  }
+  return current;
+}
+
+function resolvePath(p) {
+  if (p.startsWith('/')) return p;
+  if (p.startsWith('~')) return p.replace('~', '/root');
+  const base = currentDir === '~' ? '/root' : currentDir;
+  return base + '/' + p;
+}
+
+function addLine(text, type = 'output') {
+  const line = document.createElement('div');
+  line.className = 'line ' + type;
+  line.textContent = text;
+  termOutput.appendChild(line);
+  termOutput.scrollTop = termOutput.scrollHeight;
+}
+
+const commands = {
+  help: () => {
+    addLine('╔══════════════════════════════════════════╗', 'info');
+    addLine('║     КОМАНДЫ ТЕРМИНАЛА AXIOM PALACE       ║', 'info');
+    addLine('╠══════════════════════════════════════════╣', 'info');
+    addLine('║ help         Показать это меню           ║', 'system');
+    addLine('║ ls           Список содержимого каталога ║', 'system');
+    addLine('║ pwd          Показать текущий каталог    ║', 'system');
+    addLine('║ cd [кат]     Сменить каталог             ║', 'system');
+    addLine('║ cat [файл]   Показать содержимое файла   ║', 'system');
+    addLine('║ whoami       Показать текущего пользователя║', 'system');
+    addLine('║ uname -a     Показать информацию о системе║', 'system');
+    addLine('║ ifconfig     Показать сетевые интерфейсы ║', 'system');
+    addLine('║ nmap [ip]    Симуляция сканирования nmap ║', 'system');
+    addLine('║ ping [хост]  Симуляция ping              ║', 'system');
+    addLine('║ echo [текст] Вывести текст               ║', 'system');
+    addLine('║ date         Показать текущую дату/время ║', 'system');
+    addLine('║ clear        Очистить терминал           ║', 'system');
+    addLine('║ neofetch     Показать инфо о системе (сим)║', 'system');
+    addLine('║ cowsay [сооб] Корова говорит...          ║', 'system');
+    addLine('║ matrix       Переключить эффект матрицы  ║', 'system');
+    addLine('║ exit         Закрыть терминал (симуляция)║', 'system');
+    addLine('╚══════════════════════════════════════════╝', 'info');
+  },
+  ls: () => {
+    const dir = getDirObj(currentDir);
+    if (!dir) { addLine('ls: невозможно получить доступ к каталогу', 'error'); return; }
+    const entries = Object.keys(dir);
+    if (entries.length === 0) {
+      addLine('(пустой каталог)', 'output');
+    } else {
+      addLine(entries.join('  '), 'output');
+    }
+  },
+  pwd: () => {
+    addLine(currentDir === '~' ? '/root' : currentDir, 'output');
+  },
+  cd: (args) => {
+    if (!args || args === '~' || args === '/root') { currentDir = '~'; return; }
+    if (args === '..') {
+      if (currentDir === '~') { addLine('Уже в корне', 'output'); return; }
+      const parts = currentDir.split('/');
+      parts.pop();
+      currentDir = parts.join('/') || '~';
+      return;
+    }
+    const newPath = args.startsWith('/') ? args : currentDir + '/' + args;
+    const dir = getDirObj(newPath);
+    if (dir && typeof dir === 'object') {
+      currentDir = newPath;
+    } else {
+      addLine(`cd: ${args}: Нет такого каталога`, 'error');
+    }
+  },
+  cat: (args) => {
+    if (!args) { addLine('cat: отсутствует операнд', 'error'); return; }
+    const path = currentDir + '/' + args;
+    const parts = path.replace(/^~/, '~').split('/').filter(Boolean);
+    let current = fileSystem;
+    if (parts[0] === '~') parts.shift();
+    const fileName = parts.pop();
+    for (const p of parts) {
+      if (current[p] && typeof current[p] === 'object') current = current[p];
+      else { addLine(`cat: ${args}: Нет такого файла`, 'error'); return; }
+    }
+    if (current[fileName] && typeof current[fileName] === 'string') {
+      addLine(current[fileName], 'output');
+    } else {
+      addLine(`cat: ${args}: Нет такого файла`, 'error');
+    }
+  },
+  whoami: () => addLine('axiom', 'output'),
+  'uname -a': () => addLine('Linux Axiom-Palace 6.1.0-kali5-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.76-1kali2 (2024-01-15) x86_64 GNU/Linux', 'output'),
+  ifconfig: () => {
+    addLine('eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500', 'output');
+    addLine('      inet 192.168.1.100  netmask 255.255.255.0  broadcast 192.168.1.255', 'output');
+    addLine('      inet6 fe80::a00:27ff:fe4e:1a2b  prefixlen 64  scopeid 0x20<link>', 'output');
+    addLine('      ether 08:00:27:1a:2b:3c  txqueuelen 1000  (Ethernet)', 'output');
+    addLine('lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536', 'output');
+    addLine('      inet 127.0.0.1  netmask 255.0.0.0', 'output');
+  },
+  nmap: (args) => {
+    const target = args || '127.0.0.1';
+    addLine(`Запуск Nmap 7.94 ( https://nmap.org )`, 'output');
+    addLine(`Сканирование ${target} (${target})`, 'output');
+    addLine(`Отчёт Nmap для ${target}`, 'output');
+    addLine('Хост активен (задержка 0.042с).', 'output');
+    addLine('ПОРТ     СОСТОЯНИЕ   СЛУЖБА', 'output');
+    addLine('22/tcp   open       ssh', 'output');
+    addLine('80/tcp   open       http', 'output');
+    addLine('443/tcp  open       https', 'output');
+    addLine('3306/tcp filtered   mysql', 'output');
+    addLine('Nmap завершён: 1 IP-адрес просканирован за 3.21 секунды', 'output');
+  },
+  ping: (args) => {
+    const target = args || '8.8.8.8';
+    addLine(`PING ${target} (${target}) 56(84) байт данных.`, 'output');
+    for (let i = 0; i < 3; i++) {
+      addLine(`64 байта с ${target}: icmp_seq=${i+1} ttl=117 время=12.3 мс`, 'output');
+    }
+    addLine(`--- ${target} статистика ping ---`, 'output');
+    addLine('3 пакета передано, 3 получено, 0% потерь, время 2003мс', 'output');
+  },
+  echo: (args) => addLine(args || '', 'output'),
+  date: () => addLine(new Date().toString(), 'output'),
+  clear: () => { termOutput.innerHTML = ''; },
+  neofetch: () => {
+    addLine('       .-.        axiom@palace', 'output');
+    addLine('      (o o)       ОС: Kali Linux 2024.1 x86_64', 'output');
+    addLine('      | O \\       Хост: Axiom Palace VM', 'output');
+    addLine('       \\   \\      Ядро: 6.1.0-kali5-amd64', 'output');
+    addLine('        \`~~~\'     Время работы: 47 дней, 6 часов', 'output');
+    addLine('   ПЕНТЕСТ ГОТОВ   Шелл: bash 5.2.21', 'output');
+  },
+  cowsay: (args) => {
+    const msg = args || 'Му!';
+    const len = msg.length;
+    const border = '-'.repeat(len + 2);
+    addLine(` ${border}`, 'output');
+    addLine(`< ${msg} >`, 'output');
+    addLine(` ${border}`, 'output');
+    addLine('        \\   ^__^', 'output');
+    addLine('         \\  (oo)\\_______', 'output');
+    addLine('            (__)\\       )\\/\\', 'output');
+    addLine('                ||----w |', 'output');
+    addLine('                ||     ||', 'output');
+  },
+  matrix: () => {
+    const mc = document.getElementById('matrix');
+    mc.style.opacity = mc.style.opacity === '0.35' ? '0.12' : '0.35';
+    addLine('Эффект матрицы переключён', 'system');
+  },
+  exit: () => addLine('Выход симулирован. Закройте вкладку для выхода.', 'system')
+};
+
+termInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const input = termInput.value.trim();
+    termInput.value = '';
+
+    const prompt = currentDir === '~' ? '~' : currentDir.replace('/root', '~');
+    addLine(`axiom@palace:${prompt}$ ${input}`, 'system');
+
+    if (input === '') return;
+
+    const parts = input.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const args = parts.slice(1).join(' ');
+
+    if (commands[cmd]) {
+      commands[cmd](args);
+    } else if (commands[input]) {
+      commands[input]();
+    } else {
+      addLine(`Команда не найдена: ${cmd}. Введите 'help' для списка команд.`, 'error');
+    }
+  }
+});
+
+// Начальное сообщение терминала
+addLine('╔══════════════════════════════════════════╗', 'info');
+addLine('║   AXIOM PALACE v2.0 - Терминал готов    ║', 'info');
+addLine('║   Введите "help" для списка команд      ║', 'info');
+addLine('╚══════════════════════════════════════════╝', 'info');
+
+// ===== ДЕМО КЕЙЛОГГЕРА =====
+let keyloggerActive = false;
+function startKeylogger() {
+  const output = document.getElementById('keylog-output');
+  if (keyloggerActive) {
+    keyloggerActive = false;
+    output.innerHTML = '<div style="color:#ff6b6b">Кейлоггер остановлен.</div>';
+    return;
+  }
+  keyloggerActive = true;
+  output.innerHTML = '<div style="color:#06b6d4">Кейлоггер активен — печатайте где угодно на странице (только демо, локально).</div>';
+
+  const handler = (e) => {
+    if (!keyloggerActive) {
+      document.removeEventListener('keydown', handler);
+      return;
+    }
+    if (e.target.id === 'terminal-input' || e.target.id === 'brute-target') return;
+    const char = e.key === ' ' ? '(пробел)' : e.key === 'Enter' ? '(ввод)' : e.key === 'Tab' ? '(таб)' : e.key;
+    const log = document.createElement('div');
+    log.textContent = `[${new Date().toLocaleTimeString()}] Клавиша: ${char}`;
+    log.style.color = '#a0e0a0';
+    output.appendChild(log);
+    output.scrollTop = output.scrollHeight;
+    if (output.children.length > 50) output.removeChild(output.firstChild);
+  };
+  document.addEventListener('keydown', handler);
+}
+
+// ===== СИМУЛЯЦИЯ БРУТФОРСА =====
+function startBrute() {
+  const output = document.getElementById('brute-output');
+  const target = document.getElementById('brute-target').value || 'http://target.com/login';
+  output.innerHTML = '';
+  const passwords = ['admin123', 'password', '123456', 'letmein', 'qwerty', 'admin', 'root', 'test', '12345678', 'sunshine'];
+  let i = 0;
+  output.innerHTML += '<div style="color:#06b6d4">[+] Запуск атаки брутфорсом...</div>';
+  const interval = setInterval(() => {
+    if (i >= passwords.length) {
+      clearInterval(interval);
+      output.innerHTML += '<div style="color:#6bb5ff">[!] Атака завершена. В демо-режиме действительных учётных данных не найдено.</div>';
+      return;
+    }
+    const pwd = passwords[i];
+    const success = i === 7;
+    output.innerHTML += `<div>${success ? '✅' : '❌'} Попытка ${i+1}/${passwords.length}: ${success ? 'НАЙДЕНЫ УЧЁТНЫЕ ДАННЫЕ: admin:' + pwd : 'пробуем admin:' + pwd + ' — не удалось'}</div>`;
+    output.scrollTop = output.scrollHeight;
+    i++;
+  }, 300);
+}
+
+// ===== КНОПКА КОПИРОВАНИЯ =====
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = 'Скопировано!';
+    setTimeout(() => btn.textContent = 'Копировать', 1500);
+  });
+}
+
+// ===== ВНЕШНЯЯ НАВИГАЦИЯ =====
+function goToKali() { switchTab('kali'); }
+function goToCurso() { switchTab('html-curso'); }
+</script>
+
+</body>
+</html>
